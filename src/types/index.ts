@@ -1,5 +1,7 @@
 export * from './investment'
 export * from './earning'
+export * from './loan'
+export * from './expense'
 
 export type ThemeMode = 'light' | 'dark' | 'system'
 
@@ -21,21 +23,4 @@ export interface SummaryCard {
   change: string
   positive: boolean
   accent: string
-}
-
-export interface Expense {
-  merchant: string
-  date: string
-  category: string
-  amount: number
-  payment: string
-}
-
-export interface Loan {
-  lender: string
-  type: string
-  balance: number
-  monthlyPayment: number
-  dueDate: string
-  progress: number
 }
