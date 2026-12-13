@@ -1,4 +1,4 @@
-import type { Earning, Expense, Investment, Loan, SummaryCard, User } from '../types'
+import type { Earning, Expense, Loan, SummaryCard, User } from '../types'
 import profileFixture from './profile.json'
 
 export const user: User = profileFixture
@@ -8,13 +8,6 @@ export const summaryCards: SummaryCard[] = [
   { label: 'Total spend', value: '$4,268.42', change: '-2.1%', positive: true, accent: 'coral' },
   { label: 'Total saved', value: '$8,211.58', change: '+12.6%', positive: true, accent: 'blue' },
   { label: 'Total invested', value: '$24,850.00', change: '+16.8%', positive: true, accent: 'gold' },
-]
-
-export const investments: Investment[] = [
-  { name: 'Vanguard S&P 500 ETF', category: 'Index fund', invested: 8500, currentValue: 10120, returnRate: 19.1, status: 'Growing' },
-  { name: 'Apple Inc.', category: 'Technology', invested: 4200, currentValue: 4980, returnRate: 18.6, status: 'Growing' },
-  { name: 'iShares Core Bond ETF', category: 'Bonds', invested: 6000, currentValue: 6260, returnRate: 4.3, status: 'Stable' },
-  { name: 'Fidelity Total Market', category: 'Index fund', invested: 3500, currentValue: 3490, returnRate: -0.3, status: 'Stable' },
 ]
 
 export const earnings: Earning[] = [

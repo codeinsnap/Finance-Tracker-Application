@@ -1,0 +1,311 @@
+[
+  {
+    "id": "inv-fd-01",
+    "type": "FD",
+    "name": "HDFC Bank 3-Year Term Deposit",
+    "investedAmount": 300000,
+    "currentValue": 356420,
+    "startDate": "2024-06-15",
+    "status": "active",
+    "isRecurring": false,
+    "notes": "Auto-renewal disabled. Held as medium-term emergency reserve.",
+    "createdAt": "2024-06-15T09:30:00.000Z",
+    "updatedAt": "2026-12-01T10:00:00.000Z",
+    "details": {
+      "bankName": "HDFC Bank",
+      "interestRate": 7.25,
+      "tenureMonths": 36,
+      "maturityDate": "2027-06-15",
+      "interestPayout": "on-maturity",
+      "principalAmount": 300000
+    }
+  },
+  {
+    "id": "inv-fd-02",
+    "type": "FD",
+    "name": "ICICI Bank Quarterly Income FD",
+    "investedAmount": 150000,
+    "currentValue": 172560,
+    "startDate": "2023-08-01",
+    "status": "matured",
+    "isRecurring": false,
+    "notes": "Matured in August 2025; proceeds ready for reinvestment.",
+    "createdAt": "2023-08-01T11:15:00.000Z",
+    "updatedAt": "2025-08-01T08:00:00.000Z",
+    "details": {
+      "bankName": "ICICI Bank",
+      "interestRate": 7.1,
+      "tenureMonths": 24,
+      "maturityDate": "2025-08-01",
+      "interestPayout": "quarterly",
+      "principalAmount": 150000
+    }
+  },
+  {
+    "id": "inv-fd-03",
+    "type": "FD",
+    "name": "SBI 1-Year Fixed Deposit",
+    "investedAmount": 100000,
+    "currentValue": 106500,
+    "startDate": "2024-01-10",
+    "status": "closed",
+    "isRecurring": false,
+    "notes": "Closed on maturity and transferred to savings account.",
+    "createdAt": "2024-01-10T10:00:00.000Z",
+    "updatedAt": "2025-01-12T12:00:00.000Z",
+    "details": {
+      "bankName": "State Bank of India",
+      "interestRate": 6.5,
+      "tenureMonths": 12,
+      "maturityDate": "2025-01-10",
+      "interestPayout": "monthly",
+      "principalAmount": 100000
+    }
+  },
+  {
+    "id": "inv-stk-01",
+    "type": "STOCK",
+    "name": "Tata Consultancy Services",
+    "investedAmount": 95760,
+    "currentValue": 115500,
+    "startDate": "2023-11-12",
+    "status": "active",
+    "isRecurring": false,
+    "notes": "Core large-cap IT holding for long-term compounding and dividends.",
+    "contributions": [
+      { "id": "c-stk-01-1", "date": "2023-11-12", "amount": 51300, "note": "Initial 15 shares @ ₹3,420" },
+      { "id": "c-stk-01-2", "date": "2024-05-18", "amount": 44460, "note": "Added 13 shares @ ₹3,420" }
+    ],
+    "createdAt": "2023-11-12T09:45:00.000Z",
+    "updatedAt": "2026-12-10T09:30:00.000Z",
+    "details": {
+      "symbol": "TCS",
+      "exchange": "NSE",
+      "quantity": 28,
+      "averageBuyPrice": 3420,
+      "currentPrice": 4125,
+      "sector": "Information Technology"
+    }
+  },
+  {
+    "id": "inv-stk-02",
+    "type": "STOCK",
+    "name": "HDFC Bank Limited",
+    "investedAmount": 118500,
+    "currentValue": 130875,
+    "startDate": "2024-03-04",
+    "status": "active",
+    "isRecurring": false,
+    "notes": "Accumulated post-merger dip for long-term banking exposure.",
+    "createdAt": "2024-03-04T10:20:00.000Z",
+    "updatedAt": "2026-12-10T09:30:00.000Z",
+    "details": {
+      "symbol": "HDFCBANK",
+      "exchange": "NSE",
+      "quantity": 75,
+      "averageBuyPrice": 1580,
+      "currentPrice": 1745,
+      "sector": "Banking & Finance"
+    }
+  },
+  {
+    "id": "inv-stk-03",
+    "type": "STOCK",
+    "name": "Infosys Limited",
+    "investedAmount": 67600,
+    "currentValue": 64600,
+    "startDate": "2025-02-18",
+    "status": "active",
+    "isRecurring": false,
+    "notes": "Watching quarterly deal wins before averaging down.",
+    "createdAt": "2025-02-18T11:00:00.000Z",
+    "updatedAt": "2026-12-10T09:30:00.000Z",
+    "details": {
+      "symbol": "INFY",
+      "exchange": "BSE",
+      "quantity": 40,
+      "averageBuyPrice": 1690,
+      "currentPrice": 1615,
+      "sector": "Information Technology"
+    }
+  },
+  {
+    "id": "inv-mf-01",
+    "type": "MF",
+    "name": "Parag Parikh Flexi Cap SIP",
+    "investedAmount": 285000,
+    "currentValue": 356744,
+    "startDate": "2024-07-05",
+    "status": "active",
+    "isRecurring": true,
+    "recurringAmount": 15000,
+    "notes": "Primary core equity SIP debited on the 5th of every month.",
+    "contributions": [
+      { "id": "c-mf-01-1", "date": "2026-07-05", "amount": 15000, "note": "Monthly SIP installment" },
+      { "id": "c-mf-01-2", "date": "2026-08-05", "amount": 15000, "note": "Monthly SIP installment" },
+      { "id": "c-mf-01-3", "date": "2026-09-05", "amount": 15000, "note": "Monthly SIP installment" },
+      { "id": "c-mf-01-4", "date": "2026-10-05", "amount": 15000, "note": "Monthly SIP installment" },
+      { "id": "c-mf-01-5", "date": "2026-11-05", "amount": 15000, "note": "Monthly SIP installment" },
+      { "id": "c-mf-01-6", "date": "2026-12-05", "amount": 15000, "note": "Monthly SIP installment" }
+    ],
+    "createdAt": "2024-07-05T08:00:00.000Z",
+    "updatedAt": "2026-12-05T08:15:00.000Z",
+    "details": {
+      "schemeName": "Parag Parikh Flexi Cap Fund - Direct Plan Growth",
+      "fundHouse": "PPFAS Mutual Fund",
+      "folioNumber": "10294857/14",
+      "units": 4215.84,
+      "nav": 84.62,
+      "averagePurchaseNav": 67.6,
+      "category": "equity"
+    }
+  },
+  {
+    "id": "inv-mf-02",
+    "type": "MF",
+    "name": "UTI Nifty 50 Index SIP",
+    "investedAmount": 170000,
+    "currentValue": 199478,
+    "startDate": "2025-05-10",
+    "status": "active",
+    "isRecurring": true,
+    "recurringAmount": 10000,
+    "notes": "Low-cost passive large-cap allocation.",
+    "contributions": [
+      { "id": "c-mf-02-1", "date": "2026-08-10", "amount": 10000, "note": "Monthly SIP installment" },
+      { "id": "c-mf-02-2", "date": "2026-09-10", "amount": 10000, "note": "Monthly SIP installment" },
+      { "id": "c-mf-02-3", "date": "2026-10-10", "amount": 10000, "note": "Monthly SIP installment" },
+      { "id": "c-mf-02-4", "date": "2026-11-10", "amount": 10000, "note": "Monthly SIP installment" },
+      { "id": "c-mf-02-5", "date": "2026-12-10", "amount": 10000, "note": "Monthly SIP installment" }
+    ],
+    "createdAt": "2025-05-10T08:00:00.000Z",
+    "updatedAt": "2026-12-10T08:10:00.000Z",
+    "details": {
+      "schemeName": "UTI Nifty 50 Index Fund - Direct Plan Growth",
+      "fundHouse": "UTI Mutual Fund",
+      "folioNumber": "50938471/29",
+      "units": 1184.2,
+      "nav": 168.45,
+      "averagePurchaseNav": 143.56,
+      "category": "index"
+    }
+  },
+  {
+    "id": "inv-mf-03",
+    "type": "MF",
+    "name": "Axis ELSS Tax Saver (80C)",
+    "investedAmount": 100000,
+    "currentValue": 137606,
+    "startDate": "2022-03-20",
+    "status": "matured",
+    "isRecurring": false,
+    "notes": "3-year statutory ELSS lock-in completed in March 2025.",
+    "createdAt": "2022-03-20T09:00:00.000Z",
+    "updatedAt": "2025-03-22T10:00:00.000Z",
+    "details": {
+      "schemeName": "Axis ELSS Tax Saver Fund - Direct Plan Growth",
+      "fundHouse": "Axis Mutual Fund",
+      "folioNumber": "91827364/08",
+      "units": 1320.5,
+      "nav": 104.21,
+      "averagePurchaseNav": 75.73,
+      "category": "elss"
+    }
+  },
+  {
+    "id": "inv-ppf-01",
+    "type": "PPF",
+    "name": "SBI Public Provident Fund",
+    "investedAmount": 425000,
+    "currentValue": 486420,
+    "startDate": "2022-04-01",
+    "status": "active",
+    "isRecurring": true,
+    "recurringAmount": 12500,
+    "notes": "Contributing before the 5th of each month to maximize monthly interest accrual.",
+    "contributions": [
+      { "id": "c-ppf-01-1", "date": "2026-04-03", "amount": 12500, "note": "FY 26-27 April contribution" },
+      { "id": "c-ppf-01-2", "date": "2026-05-04", "amount": 12500, "note": "FY 26-27 May contribution" },
+      { "id": "c-ppf-01-3", "date": "2026-06-03", "amount": 12500, "note": "FY 26-27 June contribution" },
+      { "id": "c-ppf-01-4", "date": "2026-07-04", "amount": 12500, "note": "FY 26-27 July contribution" },
+      { "id": "c-ppf-01-5", "date": "2026-08-03", "amount": 12500, "note": "FY 26-27 August contribution" },
+      { "id": "c-ppf-01-6", "date": "2026-09-04", "amount": 12500, "note": "FY 26-27 September contribution" },
+      { "id": "c-ppf-01-7", "date": "2026-10-03", "amount": 12500, "note": "FY 26-27 October contribution" },
+      { "id": "c-ppf-01-8", "date": "2026-11-04", "amount": 12500, "note": "FY 26-27 November contribution" }
+    ],
+    "createdAt": "2022-04-01T10:00:00.000Z",
+    "updatedAt": "2026-11-04T10:30:00.000Z",
+    "details": {
+      "accountNumber": "PPF-3902847165",
+      "currentBalance": 486420,
+      "financialYearContribution": 100000,
+      "interestRate": 7.1,
+      "maturityDate": "2037-04-01",
+      "contributionFrequency": "monthly"
+    }
+  },
+  {
+    "id": "inv-nps-01",
+    "type": "NPS",
+    "name": "NPS Tier-I Retirement Account",
+    "investedAmount": 350000,
+    "currentValue": 418900,
+    "startDate": "2023-09-01",
+    "status": "active",
+    "isRecurring": true,
+    "recurringAmount": 10000,
+    "notes": "Active choice asset allocation; eligible for 80CCD(1B) deduction.",
+    "contributions": [
+      { "id": "c-nps-01-1", "date": "2026-07-15", "amount": 10000, "note": "Monthly Tier-I contribution" },
+      { "id": "c-nps-01-2", "date": "2026-08-15", "amount": 10000, "note": "Monthly Tier-I contribution" },
+      { "id": "c-nps-01-3", "date": "2026-09-15", "amount": 10000, "note": "Monthly Tier-I contribution" },
+      { "id": "c-nps-01-4", "date": "2026-10-15", "amount": 10000, "note": "Monthly Tier-I contribution" },
+      { "id": "c-nps-01-5", "date": "2026-11-15", "amount": 10000, "note": "Monthly Tier-I contribution" },
+      { "id": "c-nps-01-6", "date": "2026-12-01", "amount": 10000, "note": "Monthly Tier-I contribution" }
+    ],
+    "createdAt": "2023-09-01T09:00:00.000Z",
+    "updatedAt": "2026-12-01T09:15:00.000Z",
+    "details": {
+      "pran": "110048295731",
+      "tier": "Tier-I",
+      "currentCorpus": 418900,
+      "contributionAmount": 10000,
+      "fundManager": "HDFC Pension Management Co.",
+      "allocation": {
+        "equity": 60,
+        "corporate": 25,
+        "government": 15
+      }
+    }
+  },
+  {
+    "id": "inv-nps-02",
+    "type": "NPS",
+    "name": "NPS Tier-II Balanced Portfolio",
+    "investedAmount": 125000,
+    "currentValue": 142350,
+    "startDate": "2024-11-15",
+    "status": "active",
+    "isRecurring": false,
+    "notes": "Flexible withdrawal Tier-II account with moderate equity exposure.",
+    "contributions": [
+      { "id": "c-nps-02-1", "date": "2024-11-15", "amount": 75000, "note": "Initial Tier-II allocation" },
+      { "id": "c-nps-02-2", "date": "2025-11-20", "amount": 25000, "note": "Annual top-up" },
+      { "id": "c-nps-02-3", "date": "2026-06-12", "amount": 25000, "note": "Mid-year top-up" }
+    ],
+    "createdAt": "2024-11-15T14:00:00.000Z",
+    "updatedAt": "2026-06-12T10:00:00.000Z",
+    "details": {
+      "pran": "110048295731",
+      "tier": "Tier-II",
+      "currentCorpus": 142350,
+      "contributionAmount": 25000,
+      "fundManager": "ICICI Prudential Pension Funds",
+      "allocation": {
+        "equity": 50,
+        "corporate": 30,
+        "government": 20
+      }
+    }
+  }
+]

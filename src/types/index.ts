@@ -1,3 +1,5 @@
+export * from './investment'
+
 export type ThemeMode = 'light' | 'dark' | 'system'
 
 export interface User {
@@ -18,15 +20,6 @@ export interface SummaryCard {
   change: string
   positive: boolean
   accent: string
-}
-
-export interface Investment {
-  name: string
-  category: string
-  invested: number
-  currentValue: number
-  returnRate: number
-  status: 'Growing' | 'Stable'
 }
 
 export interface Earning {
