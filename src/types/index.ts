@@ -1,4 +1,5 @@
 export * from './investment'
+export * from './earning'
 
 export type ThemeMode = 'light' | 'dark' | 'system'
 
@@ -20,14 +21,6 @@ export interface SummaryCard {
   change: string
   positive: boolean
   accent: string
-}
-
-export interface Earning {
-  source: string
-  date: string
-  category: string
-  amount: number
-  status: 'Received' | 'Pending'
 }
 
 export interface Expense {
