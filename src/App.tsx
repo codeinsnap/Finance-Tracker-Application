@@ -7,6 +7,7 @@ import { FinancialsPage } from './features/dashboard/FinancialsPage'
 import { EarningsPage } from './features/earnings/EarningsPage'
 import { ExpensesPage } from './features/expenses/ExpensesPage'
 import { InvestmentsPage } from './features/investments/InvestmentsPage'
+import { InvestmentDetailPage } from './features/investments/InvestmentDetailPage'
 import { LoansPage } from './features/loans/LoansPage'
 import { ProfilePage } from './features/profile/ProfilePage'
 
@@ -20,7 +21,7 @@ function App() {
   return <Routes>
     <Route path="/login" element={<AuthPage mode="login" />} />
     <Route path="/register" element={<AuthPage mode="register" />} />
-    <Route element={<ProtectedRoute />}><Route element={<MainLayout />}><Route index element={<DashboardPage />} /><Route path="investments" element={<InvestmentsPage />} /><Route path="earnings" element={<EarningsPage />} /><Route path="expenses" element={<ExpensesPage />} /><Route path="loans" element={<LoansPage />} /><Route path="financials" element={<FinancialsPage />} /><Route path="profile" element={<ProfilePage />} /></Route></Route>
+    <Route element={<ProtectedRoute />}><Route element={<MainLayout />}><Route index element={<DashboardPage />} /><Route path="investments" element={<InvestmentsPage />} /><Route path="investments/:id" element={<InvestmentDetailPage />} /><Route path="earnings" element={<EarningsPage />} /><Route path="expenses" element={<ExpensesPage />} /><Route path="loans" element={<LoansPage />} /><Route path="financials" element={<FinancialsPage />} /><Route path="profile" element={<ProfilePage />} /></Route></Route>
     <Route path="*" element={<Navigate to="/" replace />} />
   </Routes>
 }
