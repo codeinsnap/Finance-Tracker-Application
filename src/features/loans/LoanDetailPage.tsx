@@ -17,8 +17,11 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useAppDispatch } from '../../app/hooks.ts'
 import { ConsentModal } from '../../components/ui/ConsentModal.tsx'
+import { FinanceLoader } from '../../components/ui/FinanceLoader.tsx'
 import { useCurrency } from '../../contexts/useCurrency.ts'
+import { getErrorMessage, isCanceledError } from '../../services/apiError.ts'
 import {
   addPaymentToLoan,
   deleteExistingLoan,
@@ -27,6 +30,7 @@ import {
   updateExistingLoan,
   updatePaymentOnLoan,
 } from '../../services/loansApi.ts'
+import { addToast } from '../ui/uiSlice.ts'
 import {
   PREDEFINED_LOAN_TYPES,
   type CreateLoanPaymentPayload,
@@ -77,6 +81,7 @@ export function LoanDetailPage() {
 }
 
 function LoanDetailContent({ id }: Readonly<{ id: string }>) {
+  const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const { formatAmount } = useCurrency()
 
@@ -107,9 +112,8 @@ function LoanDetailContent({ id }: Readonly<{ id: string }>) {
         }
       })
       .catch((err: unknown) => {
-        if (!controller.signal.aborted) {
-          setError(err instanceof Error ? err.message : 'Unable to load loan.')
-        }
+        if (controller.signal.aborted || isCanceledError(err)) return
+        setError(getErrorMessage(err, 'Unable to load loan.'))
       })
       .finally(() => {
         if (!controller.signal.aborted) {
@@ -125,6 +129,7 @@ function LoanDetailContent({ id }: Readonly<{ id: string }>) {
     setActionError(null)
     const updated = await updateExistingLoan(loan.id, payload)
     setLoan(updated)
+    dispatch(addToast({ variant: 'success', message: 'Loan updated.' }))
   }
 
   const handleCloseLoan = async () => {
@@ -138,8 +143,9 @@ function LoanDetailContent({ id }: Readonly<{ id: string }>) {
         remainingTenureMonths: 0,
       })
       setLoan(updated)
+      dispatch(addToast({ variant: 'success', message: 'Loan marked as closed.' }))
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Unable to close loan.')
+      setActionError(getErrorMessage(err, 'Unable to close loan.'))
     } finally {
       setIsMutating(false)
     }
@@ -151,9 +157,10 @@ function LoanDetailContent({ id }: Readonly<{ id: string }>) {
     setActionError(null)
     try {
       await deleteExistingLoan(loan.id)
+      dispatch(addToast({ variant: 'info', message: `Deleted "${loan.name}".` }))
       navigate('/loans', { replace: true })
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Unable to delete loan.')
+      setActionError(getErrorMessage(err, 'Unable to delete loan.'))
       setIsMutating(false)
       setIsDeleteOpen(false)
     }
@@ -171,8 +178,9 @@ function LoanDetailContent({ id }: Readonly<{ id: string }>) {
       setLoan(updated)
       setIsConsentOpen(false)
       setIsEditOpen(true)
+      dispatch(addToast({ variant: 'success', message: 'RBI consent granted.' }))
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Unable to update consent.')
+      setActionError(getErrorMessage(err, 'Unable to update consent.'))
     } finally {
       setIsMutating(false)
     }
@@ -185,6 +193,12 @@ function LoanDetailContent({ id }: Readonly<{ id: string }>) {
       ? await updatePaymentOnLoan(loan.id, editingPayment.id, payload)
       : await addPaymentToLoan(loan.id, payload)
     setLoan(updated)
+    dispatch(
+      addToast({
+        variant: 'success',
+        message: editingPayment ? 'EMI payment updated.' : 'EMI payment recorded.',
+      }),
+    )
     setEditingPayment(null)
   }
 
@@ -195,8 +209,9 @@ function LoanDetailContent({ id }: Readonly<{ id: string }>) {
     try {
       const updated = await updatePaymentOnLoan(loan.id, paymentId, { status })
       setLoan(updated)
+      dispatch(addToast({ variant: 'success', message: `Payment marked as ${status}.` }))
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Unable to update payment status.')
+      setActionError(getErrorMessage(err, 'Unable to update payment status.'))
     } finally {
       setIsMutating(false)
     }
@@ -244,15 +259,8 @@ function LoanDetailContent({ id }: Readonly<{ id: string }>) {
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-5xl space-y-6">
-        <div className="h-6 w-36 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
-        <div className="h-32 animate-pulse rounded-2xl bg-white dark:bg-slate-900" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[0, 1, 2, 3].map((item) => (
-            <div key={item} className="h-28 animate-pulse rounded-2xl bg-white dark:bg-slate-900" />
-          ))}
-        </div>
-        <div className="h-64 animate-pulse rounded-2xl bg-white dark:bg-slate-900" />
+      <div className="mx-auto max-w-5xl">
+        <FinanceLoader variant="section" subtitle="Loading loan summary & EMI repayment history..." />
       </div>
     )
   }

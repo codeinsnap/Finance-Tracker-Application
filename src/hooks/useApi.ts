@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { getErrorMessage, isCanceledError } from '../services/apiError'
 
 interface ApiState<T> {
   data: T | null
@@ -6,7 +7,7 @@ interface ApiState<T> {
   error: string | null
 }
 
-export function useApi<T>(endpoint: string, request: () => Promise<T>) {
+export function useApi<T>(endpoint: string, request: (signal: AbortSignal) => Promise<T>) {
   const [state, setState] = useState<ApiState<T>>({ data: null, isLoading: true, error: null })
   const [requestVersion, setRequestVersion] = useState(0)
 
@@ -16,17 +17,24 @@ export function useApi<T>(endpoint: string, request: () => Promise<T>) {
   }, [])
 
   useEffect(() => {
-    let cancelled = false
-    request().then((data) => {
-      if (!cancelled) setState({ data, isLoading: false, error: null })
-    }).catch((error: unknown) => {
-      if (!cancelled) setState({
-        data: null,
-        isLoading: false,
-        error: error instanceof Error ? error.message : `Unable to load ${endpoint}.`,
+    const controller = new AbortController()
+    request(controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) {
+          setState({ data, isLoading: false, error: null })
+        }
       })
-    })
-    return () => { cancelled = true }
+      .catch((error: unknown) => {
+        if (controller.signal.aborted || isCanceledError(error)) return
+        setState({
+          data: null,
+          isLoading: false,
+          error: getErrorMessage(error, `Unable to load ${endpoint}.`),
+        })
+      })
+    return () => {
+      controller.abort()
+    }
   }, [endpoint, request, requestVersion])
 
   return { ...state, refetch }

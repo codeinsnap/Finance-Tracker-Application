@@ -1,112 +1,71 @@
-# React + TypeScript + Vite
+# Finserv Frontend (`Finance-Tracker-Application`)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 + TypeScript + Redux Toolkit + Tailwind CSS v4 + Vite frontend for **Finserv**, integrated directly with the `Finserv-backend` Express/PostgreSQL API.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Architecture & Key Modules
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
-
-Frontend Folder Structure
+```text
 src/
 ├── app/
-│   ├── store.ts                 # configureStore (Redux Toolkit)
-│   ├── hooks.ts                 # typed useAppDispatch / useAppSelector
-│   └── providers.tsx            # ThemeProvider, Redux Provider, etc.
-│
-├── features/                    # Domain-driven feature modules
-│   ├── auth/
-│   │   ├── authSlice.ts
-│   │   ├── LoginPage.tsx
-│   │   ├── RegisterPage.tsx
-│   │   └── components/
-│   ├── dashboard/
-│   │   ├── DashboardPage.tsx
-│   │   ├── components/          # SummaryCards, LineChart, DonutChart, UserCard, AIInsights
-│   │   └── dashboardApi.ts      # RTK Query endpoints
-│   ├── earnings/
-│   │   ├── earningsSlice.ts     # (optional local UI state)
-│   │   ├── EarningsPage.tsx
-│   │   ├── EarningDetailPage.tsx
-│   │   ├── components/
-│   │   └── earningsApi.ts
-│   ├── investments/
-│   │   ├── InvestmentsPage.tsx
-│   │   ├── InvestmentDetailPage.tsx
-│   │   ├── components/
-│   │   └── investmentsApi.ts
-│   ├── loans/
-│   │   ├── LoansPage.tsx
-│   │   ├── LoanDetailPage.tsx
-│   │   ├── components/
-│   │   └── loansApi.ts
-│   ├── expenses/
-│   ├── savings/
-│   ├── profile/
-│   │   ├── ProfilePage.tsx
-│   │   └── settingsApi.ts
-│   └── ui/                      # Global UI state
-│       ├── uiSlice.ts           # sidebarCollapsed, theme, modals, filters
-│       └── ThemeToggle.tsx
-│
-├── components/                  # Shared / reusable UI
-│   ├── layout/
-│   │   ├── Sidebar.tsx
-│   │   ├── MainLayout.tsx
-│   │   └── MobileDrawer.tsx
-│   ├── charts/
-│   │   ├── LineChart.tsx
-│   │   └── DonutChart.tsx
-│   ├── cards/
-│   ├── forms/
-│   └── ui/                      # Buttons, Inputs, ProgressCircle, etc.
-│
-├── services/                    # RTK Query base API + shared logic
-│   ├── api.ts                   # createApi base (axios / fetch baseQuery)
-│   └── axiosInstance.ts         # JWT interceptors + refresh
-│
-├── types/                       # Shared TypeScript types
-│   ├── earning.ts
-│   ├── investment.ts
-│   ├── loan.ts
-│   └── index.ts
-│
-├── utils/
-│   ├── formatters.ts
-│   └── constants.ts
-│
-├── assets/
-│
-├── App.tsx
-├── main.tsx
-└── index.css                    # Tailwind directives
+│   ├── store.ts                   # Redux Toolkit store (auth + ui)
+│   ├── hooks.ts                   # Typed useAppDispatch / useAppSelector
+│   └── providers.tsx              # ThemeController, AuthSessionHydrator, ToastContainer
+├── components/
+│   ├── dashboard/                 # SummaryCard, ChartPanel, CurrencySelector
+│   ├── layout/                    # MainLayout, Sidebar, MobileDrawer
+│   └── ui/                        # FinanceLoader, ToastContainer, ConsentModal, PageHeader, StatCard
+├── contexts/                      # Display currency conversion context (base INR)
+├── features/
+│   ├── auth/                      # authSlice + AuthPages (login/register)
+│   ├── dashboard/                 # DashboardPage (real-time KPIs, charts, goals)
+│   ├── earnings/                  # EarningsPage, EarningDetailPage, modals & utils
+│   ├── expenses/                  # ExpensesPage, ExpenseDetailPage, modals & utils
+│   ├── investments/               # InvestmentsPage, InvestmentDetailPage, XIRR & contributions
+│   ├── loans/                     # LoansPage, LoanDetailPage, RBI consent & EMI schedule
+│   ├── profile/                   # ProfilePage (account details & theme selector)
+│   └── ui/                        # uiSlice (sidebar, theme, toast notifications)
+├── hooks/
+│   └── useApi.ts                  # AbortSignal-aware async request hook
+├── services/
+│   ├── apiClient.ts               # Axios instance, Bearer auth & single-flight 401 refresh queue
+│   ├── apiError.ts                # Typed ApiError normalization & cancellation detection
+│   ├── authApi.ts                 # /auth/login, /auth/register, /auth/logout
+│   ├── profileApi.ts              # /profile
+│   ├── dashboardApi.ts            # /dashboard, /dashboard/goals
+│   ├── investmentsApi.ts          # /investments, contributions, refresh-prices
+│   ├── earningsApi.ts             # /earnings, /earning-types
+│   ├── loansApi.ts                # /loans, payments, /loan-types
+│   └── expensesApi.ts             # /expenses, /expense-categories
+└── types/                         # Shared TypeScript domain contracts
+```
 
-## Profile Data (Temporary API)
+---
 
-The profile page uses `src/constants/profile.json` as its static profile fixture. The async adapter in `src/services/profileApi.ts` simulates loading and saving, validates editable fields, and accepts an `AbortSignal` so requests are cancelled when the page is unmounted. The page reports loading, retry, validation, and save errors.
+## Environment Configuration
 
-Successful saves update the shared Redux auth user and persist it in browser storage. The dashboard, sidebar, and profile page read from that shared user, so name, email, location, and initials stay in sync. To connect a backend later, replace the implementations of `getProfile` and `updateProfile` in the service while keeping their typed return values and cancellation behavior.
+Copy `.env.example` to `.env`:
+```bash
+cp .env.example .env
+```
+
+```env
+VITE_API_BASE_URL=/api
+VITE_API_PROXY_TARGET=http://localhost:4000
+```
+
+- During `npm run dev`, Vite proxies `/api/*` requests to `VITE_API_PROXY_TARGET`.
+- `apiClient.ts` attaches JWT `Authorization: Bearer <accessToken>` headers automatically and coordinates a single-flight `/api/auth/refresh` queue on `401` responses.
+
+---
+
+## Scripts
+
+```bash
+npm install      # Install dependencies
+npm run dev      # Start Vite dev server on http://localhost:5173
+npm run lint     # Run oxlint checks
+npm run build    # Type-check (tsc -b) and build production bundle
+npm run preview  # Preview production build
+```

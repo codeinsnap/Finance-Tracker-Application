@@ -1,6 +1,7 @@
 import { Dialog, DialogPanel, DialogTitle } from '@headlessui/react'
 import { LoaderCircle, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { getErrorMessage } from '../../../services/apiError.ts'
 import {
   INVESTMENT_STATUSES,
   INVESTMENT_TYPES,
@@ -714,7 +715,7 @@ function InvestmentFormModalContent({
       await onSubmit(payload)
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to save investment.')
+      setError(getErrorMessage(err, 'Unable to save investment.'))
     } finally {
       setIsSubmitting(false)
     }

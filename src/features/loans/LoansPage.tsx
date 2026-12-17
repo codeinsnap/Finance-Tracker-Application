@@ -8,10 +8,14 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useAppDispatch } from '../../app/hooks.ts'
+import { FinanceLoader } from '../../components/ui/FinanceLoader.tsx'
 import { PageHeader } from '../../components/ui/PageHeader.tsx'
 import { Amount } from '../../components/ui/StatCard.tsx'
 import { useCurrency } from '../../contexts/useCurrency.ts'
+import { getErrorMessage, isCanceledError } from '../../services/apiError.ts'
 import { createNewLoan, getLoans, getLoanTypes } from '../../services/loansApi.ts'
+import { addToast } from '../ui/uiSlice.ts'
 import {
   LOAN_STATUSES,
   PREDEFINED_LOAN_TYPES,
@@ -45,6 +49,7 @@ const initialSummary: LoanSummary = {
 }
 
 export function LoansPage() {
+  const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const { formatAmount } = useCurrency()
 
@@ -94,9 +99,8 @@ export function LoansPage() {
         }
       })
       .catch((err: unknown) => {
-        if (!signal.aborted) {
-          setError(err instanceof Error ? err.message : 'Unable to load loans.')
-        }
+        if (signal.aborted || isCanceledError(err)) return
+        setError(getErrorMessage(err, 'Unable to load loans.'))
       })
       .finally(() => {
         if (!signal.aborted) {
@@ -141,6 +145,7 @@ export function LoansPage() {
 
   const handleCreateLoan = async (payload: CreateLoanPayload) => {
     const created = await createNewLoan(payload)
+    dispatch(addToast({ variant: 'success', message: `Added loan "${created.name}".` }))
     setRefreshTick((tick) => tick + 1)
     navigate(`/loans/${created.id}`)
   }
@@ -367,14 +372,7 @@ export function LoansPage() {
 
       {/* Loans List (One Loan = One Entry) */}
       {isLoading && loans.length === 0 ? (
-        <div className="space-y-4">
-          {[0, 1, 2, 3].map((item) => (
-            <div
-              key={item}
-              className="h-32 animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
-            />
-          ))}
-        </div>
+        <FinanceLoader variant="section" subtitle="Loading your loan facilities & EMIs..." />
       ) : loans.length === 0 ? (
         <div className="grid place-items-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center dark:border-slate-700 dark:bg-slate-900">
           <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">

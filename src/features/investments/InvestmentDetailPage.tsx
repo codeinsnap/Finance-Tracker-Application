@@ -12,13 +12,17 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useAppDispatch } from '../../app/hooks.ts'
+import { FinanceLoader } from '../../components/ui/FinanceLoader.tsx'
 import { useCurrency } from '../../contexts/useCurrency.ts'
+import { getErrorMessage, isCanceledError } from '../../services/apiError.ts'
 import {
   addContribution,
   deleteExistingInvestment,
   getInvestment,
   updateExistingInvestment,
 } from '../../services/investmentsApi.ts'
+import { addToast } from '../ui/uiSlice.ts'
 import type {
   AddContributionPayload,
   Investment,
@@ -68,6 +72,7 @@ export function InvestmentDetailPage() {
 }
 
 function InvestmentDetailContent({ id }: Readonly<{ id: string }>) {
+  const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const { formatAmount } = useCurrency()
 
@@ -93,9 +98,8 @@ function InvestmentDetailContent({ id }: Readonly<{ id: string }>) {
         }
       })
       .catch((err: unknown) => {
-        if (!controller.signal.aborted) {
-          setError(err instanceof Error ? err.message : 'Unable to load investment.')
-        }
+        if (controller.signal.aborted || isCanceledError(err)) return
+        setError(getErrorMessage(err, 'Unable to load investment.'))
       })
       .finally(() => {
         if (!controller.signal.aborted) {
@@ -111,6 +115,7 @@ function InvestmentDetailContent({ id }: Readonly<{ id: string }>) {
     setActionError(null)
     const updated = await updateExistingInvestment(investment.id, payload)
     setInvestment(updated)
+    dispatch(addToast({ variant: 'success', message: 'Investment updated.' }))
   }
 
   const handleMarkAsMatured = async () => {
@@ -120,8 +125,9 @@ function InvestmentDetailContent({ id }: Readonly<{ id: string }>) {
     try {
       const updated = await updateExistingInvestment(investment.id, { status: 'matured' })
       setInvestment(updated)
+      dispatch(addToast({ variant: 'success', message: 'Investment marked as matured.' }))
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Unable to mark investment as matured.')
+      setActionError(getErrorMessage(err, 'Unable to mark investment as matured.'))
     } finally {
       setIsMutating(false)
     }
@@ -133,9 +139,10 @@ function InvestmentDetailContent({ id }: Readonly<{ id: string }>) {
     setActionError(null)
     try {
       await deleteExistingInvestment(investment.id)
+      dispatch(addToast({ variant: 'info', message: `Deleted "${investment.name}".` }))
       navigate('/investments', { replace: true })
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Unable to delete investment.')
+      setActionError(getErrorMessage(err, 'Unable to delete investment.'))
       setIsMutating(false)
       setIsDeleteOpen(false)
     }
@@ -146,19 +153,13 @@ function InvestmentDetailContent({ id }: Readonly<{ id: string }>) {
     setActionError(null)
     const updated = await addContribution(investment.id, payload)
     setInvestment(updated)
+    dispatch(addToast({ variant: 'success', message: 'Contribution recorded.' }))
   }
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-5xl space-y-6">
-        <div className="h-6 w-36 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
-        <div className="h-28 animate-pulse rounded-2xl bg-white dark:bg-slate-900" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[0, 1, 2, 3].map((item) => (
-            <div key={item} className="h-28 animate-pulse rounded-2xl bg-white dark:bg-slate-900" />
-          ))}
-        </div>
-        <div className="h-64 animate-pulse rounded-2xl bg-white dark:bg-slate-900" />
+      <div className="mx-auto max-w-5xl">
+        <FinanceLoader variant="section" subtitle="Loading investment details & XIRR timeline..." />
       </div>
     )
   }

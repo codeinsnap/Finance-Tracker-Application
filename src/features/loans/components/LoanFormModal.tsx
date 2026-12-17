@@ -2,6 +2,7 @@ import { Dialog, DialogPanel, DialogTitle } from '@headlessui/react'
 import { LoaderCircle, Plus, ShieldAlert, ShieldCheck, X } from 'lucide-react'
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
 import { ConsentModal } from '../../../components/ui/ConsentModal.tsx'
+import { getErrorMessage } from '../../../services/apiError.ts'
 import { createCustomLoanType } from '../../../services/loansApi.ts'
 import {
   LOAN_INTEREST_TYPES,
@@ -235,7 +236,7 @@ function LoanFormModalContent({
       await onSubmit(payload)
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to save loan.')
+      setError(getErrorMessage(err, 'Unable to save loan.'))
     } finally {
       setIsSubmitting(false)
     }

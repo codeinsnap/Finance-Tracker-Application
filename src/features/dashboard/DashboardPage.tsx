@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { useAppSelector } from '../../app/hooks'
 import { ChartGrid } from '../../components/dashboard/ChartPanel'
 import { SummaryCard, type SummaryMetric } from '../../components/dashboard/SummaryCard'
+import { FinanceLoader } from '../../components/ui/FinanceLoader'
 import { PageHeader } from '../../components/ui/PageHeader'
 import { useCurrency } from '../../contexts/useCurrency'
 import { useApi } from '../../hooks/useApi'
@@ -85,12 +86,18 @@ export function DashboardPage() {
 
   return <div className="mx-auto max-w-7xl">
     <PageHeader eyebrow={dateLabel} title={`${getGreeting(now)}, ${firstName}`} description="Here is your financial snapshot for this month."
-      action={<button type="button" onClick={refetch} className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:scale-105 hover:bg-slate-700 dark:bg-amber-300 dark:text-slate-950 dark:hover:bg-amber-200">↻ Refresh data</button>} />
+      action={<button type="button" onClick={refetch} disabled={isLoading} className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:scale-105 hover:bg-slate-700 disabled:opacity-70 dark:bg-amber-300 dark:text-slate-950 dark:hover:bg-amber-200">{isLoading ? <FinanceLoader variant="inline" subtitle="Refreshing..." /> : '↻ Refresh data'}</button>} />
     {error && <div role="alert" className="mb-5 flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-300"><span>{error}</span><button type="button" onClick={refetch} className="font-semibold underline">Retry</button></div>}
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{metrics.map((metric) => <SummaryCard key={metric.kind} metric={metric} records={data?.records ?? []} accountCreatedAt={accountCreatedAt} isLoading={isLoading} />)}</div>
-    <div className="mt-6">
-      <ChartGrid records={data?.records ?? []} isLoading={isLoading} />
-    </div>
+    {isLoading && !data ? (
+      <FinanceLoader variant="section" subtitle="Calculating your monthly cash flow & net worth..." className="my-6" />
+    ) : (
+      <>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{metrics.map((metric) => <SummaryCard key={metric.kind} metric={metric} records={data?.records ?? []} accountCreatedAt={accountCreatedAt} isLoading={isLoading} />)}</div>
+        <div className="mt-6">
+          <ChartGrid records={data?.records ?? []} isLoading={isLoading} />
+        </div>
+      </>
+    )}
     <div className="mt-6 grid gap-6 md:grid-cols-2">
       <Link to="/profile" className="block rounded-2xl border border-slate-200 bg-slate-900 p-6 text-white shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg dark:border-slate-800">
         <div className="mb-7 flex items-start justify-between">{user?.avatarUrl ? <img src={user.avatarUrl} alt="" className="size-12 rounded-full object-cover" /> : <div className="grid size-12 place-items-center rounded-full bg-amber-200 text-sm font-bold text-slate-900">{user?.initials ?? '—'}</div>}<ArrowRight size={18} className="text-slate-400" /></div>

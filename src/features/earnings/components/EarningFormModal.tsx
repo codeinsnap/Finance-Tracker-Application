@@ -1,6 +1,7 @@
 import { Dialog, DialogPanel, DialogTitle } from '@headlessui/react'
 import { LoaderCircle, Plus, X } from 'lucide-react'
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
+import { getErrorMessage } from '../../../services/apiError.ts'
 import {
   EARNING_FREQUENCIES,
   EARNING_STATUSES,
@@ -642,7 +643,7 @@ function EarningFormModalContent({
       await onSubmit(payload)
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to save earning.')
+      setError(getErrorMessage(err, 'Unable to save earning.'))
     } finally {
       setIsSubmitting(false)
     }
