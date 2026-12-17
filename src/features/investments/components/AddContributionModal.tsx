@@ -1,6 +1,7 @@
 import { Dialog, DialogPanel, DialogTitle } from '@headlessui/react'
 import { LoaderCircle, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { getErrorMessage } from '../../../services/apiError.ts'
 import type { AddContributionPayload } from '../../../types/investment.ts'
 
 interface AddContributionModalProps {
@@ -41,7 +42,7 @@ function AddContributionForm({
       })
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to add contribution.')
+      setError(getErrorMessage(err, 'Unable to add contribution.'))
     } finally {
       setIsSubmitting(false)
     }

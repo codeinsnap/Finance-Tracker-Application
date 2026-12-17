@@ -10,13 +10,17 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useAppDispatch } from '../../app/hooks.ts'
+import { FinanceLoader } from '../../components/ui/FinanceLoader.tsx'
 import { PageHeader } from '../../components/ui/PageHeader.tsx'
 import { useCurrency } from '../../contexts/useCurrency.ts'
+import { getErrorMessage, isCanceledError } from '../../services/apiError.ts'
 import {
   createNewEarning,
   getEarnings,
   getEarningTypes,
 } from '../../services/earningsApi.ts'
+import { addToast } from '../ui/uiSlice.ts'
 import {
   EARNING_STATUSES,
   PREDEFINED_EARNING_TYPES,
@@ -50,6 +54,7 @@ const initialSummary: EarningSummary = {
 }
 
 export function EarningsPage() {
+  const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const { formatAmount } = useCurrency()
 
@@ -102,9 +107,8 @@ export function EarningsPage() {
         }
       })
       .catch((err: unknown) => {
-        if (!signal.aborted) {
-          setError(err instanceof Error ? err.message : 'Unable to load earnings.')
-        }
+        if (signal.aborted || isCanceledError(err)) return
+        setError(getErrorMessage(err, 'Unable to load earnings.'))
       })
       .finally(() => {
         if (!signal.aborted) {
@@ -151,6 +155,7 @@ export function EarningsPage() {
 
   const handleCreateEarning = async (payload: CreateEarningPayload) => {
     const created = await createNewEarning(payload)
+    dispatch(addToast({ variant: 'success', message: `Recorded "${created.title}".` }))
     setRefreshTick((tick) => tick + 1)
     navigate(`/earnings/${created.id}`)
   }
@@ -394,14 +399,7 @@ export function EarningsPage() {
 
       {/* Listing Content */}
       {isLoading && earnings.length === 0 ? (
-        <div className="space-y-3">
-          {[0, 1, 2, 3, 4].map((item) => (
-            <div
-              key={item}
-              className="h-20 animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
-            />
-          ))}
-        </div>
+        <FinanceLoader variant="section" subtitle="Loading your earnings & income streams..." />
       ) : earnings.length === 0 ? (
         <div className="grid place-items-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center dark:border-slate-700 dark:bg-slate-900">
           <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">

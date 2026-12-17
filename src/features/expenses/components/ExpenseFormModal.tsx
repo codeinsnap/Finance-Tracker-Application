@@ -1,6 +1,7 @@
 import { Dialog, DialogPanel, DialogTitle } from '@headlessui/react'
 import { LoaderCircle, Plus, X } from 'lucide-react'
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
+import { getErrorMessage } from '../../../services/apiError.ts'
 import { createCustomExpenseCategory } from '../../../services/expensesApi.ts'
 import {
   EXPENSE_FREQUENCIES,
@@ -190,7 +191,7 @@ function ExpenseFormModalContent({
       await onSubmit(payload)
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to save expense.')
+      setError(getErrorMessage(err, 'Unable to save expense.'))
     } finally {
       setIsSubmitting(false)
     }

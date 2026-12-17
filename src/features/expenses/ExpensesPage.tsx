@@ -9,13 +9,17 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useAppDispatch } from '../../app/hooks.ts'
+import { FinanceLoader } from '../../components/ui/FinanceLoader.tsx'
 import { PageHeader } from '../../components/ui/PageHeader.tsx'
 import { useCurrency } from '../../contexts/useCurrency.ts'
+import { getErrorMessage, isCanceledError } from '../../services/apiError.ts'
 import {
   createNewExpense,
   getExpenseCategories,
   getExpenses,
 } from '../../services/expensesApi.ts'
+import { addToast } from '../ui/uiSlice.ts'
 import {
   EXPENSE_PAYMENT_MODES,
   PREDEFINED_EXPENSE_CATEGORIES,
@@ -45,6 +49,7 @@ const initialSummary: ExpenseSummary = {
 }
 
 export function ExpensesPage() {
+  const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const { formatAmount } = useCurrency()
 
@@ -95,9 +100,8 @@ export function ExpensesPage() {
         }
       })
       .catch((err: unknown) => {
-        if (!signal.aborted) {
-          setError(err instanceof Error ? err.message : 'Unable to load expenses.')
-        }
+        if (signal.aborted || isCanceledError(err)) return
+        setError(getErrorMessage(err, 'Unable to load expenses.'))
       })
       .finally(() => {
         if (!signal.aborted) {
@@ -141,7 +145,8 @@ export function ExpensesPage() {
   ])
 
   const handleCreateExpense = async (payload: CreateExpensePayload) => {
-    await createNewExpense(payload)
+    const created = await createNewExpense(payload)
+    dispatch(addToast({ variant: 'success', message: `Logged expense "${created.title}".` }))
     setRefreshTick((tick) => tick + 1)
   }
 
@@ -378,14 +383,7 @@ export function ExpensesPage() {
 
       {/* Month-wise Grouped Expenses */}
       {isLoading && months.length === 0 ? (
-        <div className="space-y-4">
-          {[0, 1, 2].map((item) => (
-            <div
-              key={item}
-              className="h-44 animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
-            />
-          ))}
-        </div>
+        <FinanceLoader variant="section" subtitle="Organizing your monthly expenses..." />
       ) : months.length === 0 ? (
         <div className="grid place-items-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center dark:border-slate-700 dark:bg-slate-900">
           <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">

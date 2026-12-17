@@ -1,6 +1,7 @@
 import { Dialog, DialogPanel, DialogTitle } from '@headlessui/react'
 import { LoaderCircle, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
+import { getErrorMessage } from '../../../services/apiError.ts'
 import {
   LOAN_PAYMENT_MODES,
   LOAN_PAYMENT_STATUSES,
@@ -80,7 +81,7 @@ function LoanPaymentModalContent({
       })
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to save payment.')
+      setError(getErrorMessage(err, 'Unable to save payment.'))
     } finally {
       setIsSubmitting(false)
     }

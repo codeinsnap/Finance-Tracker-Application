@@ -12,7 +12,10 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useAppDispatch } from '../../app/hooks.ts'
+import { FinanceLoader } from '../../components/ui/FinanceLoader.tsx'
 import { useCurrency } from '../../contexts/useCurrency.ts'
+import { getErrorMessage, isCanceledError } from '../../services/apiError.ts'
 import {
   createNewEarning,
   deleteExistingEarning,
@@ -20,6 +23,7 @@ import {
   getEarningTypes,
   updateExistingEarning,
 } from '../../services/earningsApi.ts'
+import { addToast } from '../ui/uiSlice.ts'
 import {
   PREDEFINED_EARNING_TYPES,
   type Earning,
@@ -67,6 +71,7 @@ export function EarningDetailPage() {
 }
 
 function EarningDetailContent({ id }: Readonly<{ id: string }>) {
+  const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const { formatAmount } = useCurrency()
 
@@ -93,9 +98,8 @@ function EarningDetailContent({ id }: Readonly<{ id: string }>) {
         }
       })
       .catch((err: unknown) => {
-        if (!controller.signal.aborted) {
-          setError(err instanceof Error ? err.message : 'Unable to load earning.')
-        }
+        if (controller.signal.aborted || isCanceledError(err)) return
+        setError(getErrorMessage(err, 'Unable to load earning.'))
       })
       .finally(() => {
         if (!controller.signal.aborted) {
@@ -111,6 +115,7 @@ function EarningDetailContent({ id }: Readonly<{ id: string }>) {
     setActionError(null)
     const updated = await updateExistingEarning(earning.id, payload)
     setEarning(updated)
+    dispatch(addToast({ variant: 'success', message: 'Earning updated.' }))
   }
 
   const handleStatusToggle = async (nextStatus: EarningStatus) => {
@@ -120,8 +125,9 @@ function EarningDetailContent({ id }: Readonly<{ id: string }>) {
     try {
       const updated = await updateExistingEarning(earning.id, { status: nextStatus })
       setEarning(updated)
+      dispatch(addToast({ variant: 'success', message: `Marked as ${nextStatus}.` }))
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Unable to update earning status.')
+      setActionError(getErrorMessage(err, 'Unable to update earning status.'))
     } finally {
       setIsMutating(false)
     }
@@ -146,9 +152,10 @@ function EarningDetailContent({ id }: Readonly<{ id: string }>) {
         status: 'pending',
         details: earning.details,
       })
+      dispatch(addToast({ variant: 'success', message: 'Earning duplicated.' }))
       navigate(`/earnings/${created.id}`)
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Unable to duplicate earning.')
+      setActionError(getErrorMessage(err, 'Unable to duplicate earning.'))
     } finally {
       setIsMutating(false)
     }
@@ -160,9 +167,10 @@ function EarningDetailContent({ id }: Readonly<{ id: string }>) {
     setActionError(null)
     try {
       await deleteExistingEarning(earning.id)
+      dispatch(addToast({ variant: 'info', message: `Deleted "${earning.title}".` }))
       navigate('/earnings', { replace: true })
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Unable to delete earning.')
+      setActionError(getErrorMessage(err, 'Unable to delete earning.'))
       setIsMutating(false)
       setIsDeleteOpen(false)
     }
@@ -170,15 +178,8 @@ function EarningDetailContent({ id }: Readonly<{ id: string }>) {
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-5xl space-y-6">
-        <div className="h-6 w-36 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
-        <div className="h-32 animate-pulse rounded-2xl bg-white dark:bg-slate-900" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[0, 1, 2, 3].map((item) => (
-            <div key={item} className="h-28 animate-pulse rounded-2xl bg-white dark:bg-slate-900" />
-          ))}
-        </div>
-        <div className="h-64 animate-pulse rounded-2xl bg-white dark:bg-slate-900" />
+      <div className="mx-auto max-w-5xl">
+        <FinanceLoader variant="section" subtitle="Loading earning entry & history..." />
       </div>
     )
   }

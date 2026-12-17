@@ -9,10 +9,14 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useAppDispatch } from '../../app/hooks.ts'
+import { FinanceLoader } from '../../components/ui/FinanceLoader.tsx'
 import { PageHeader } from '../../components/ui/PageHeader.tsx'
 import { Amount } from '../../components/ui/StatCard.tsx'
 import { useCurrency } from '../../contexts/useCurrency.ts'
+import { getErrorMessage, isCanceledError } from '../../services/apiError.ts'
 import { createNewInvestment, getInvestments } from '../../services/investmentsApi.ts'
+import { addToast } from '../ui/uiSlice.ts'
 import {
   INVESTMENT_STATUSES,
   INVESTMENT_TYPES,
@@ -46,6 +50,7 @@ const initialSummary: InvestmentSummary = {
 }
 
 export function InvestmentsPage() {
+  const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const { formatAmount } = useCurrency()
 
@@ -88,9 +93,8 @@ export function InvestmentsPage() {
         }
       })
       .catch((err: unknown) => {
-        if (!signal.aborted) {
-          setError(err instanceof Error ? err.message : 'Unable to load investments.')
-        }
+        if (signal.aborted || isCanceledError(err)) return
+        setError(getErrorMessage(err, 'Unable to load investments.'))
       })
       .finally(() => {
         if (!signal.aborted) {
@@ -122,6 +126,7 @@ export function InvestmentsPage() {
 
   const handleCreateInvestment = async (payload: CreateInvestmentPayload) => {
     const created = await createNewInvestment(payload)
+    dispatch(addToast({ variant: 'success', message: `Added "${created.name}" to your portfolio.` }))
     setRefreshTick((tick) => tick + 1)
     navigate(`/investments/${created.id}`)
   }
@@ -320,14 +325,7 @@ export function InvestmentsPage() {
 
       {/* Content: Loading / Empty / Table + Mobile Cards */}
       {isLoading && investments.length === 0 ? (
-        <div className="space-y-3">
-          {[0, 1, 2, 3, 4].map((item) => (
-            <div
-              key={item}
-              className="h-20 animate-pulse rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
-            />
-          ))}
-        </div>
+        <FinanceLoader variant="section" subtitle="Loading your investment portfolio..." />
       ) : investments.length === 0 ? (
         <div className="grid place-items-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center dark:border-slate-700 dark:bg-slate-900">
           <h2 className="font-display text-lg font-semibold text-slate-900 dark:text-white">

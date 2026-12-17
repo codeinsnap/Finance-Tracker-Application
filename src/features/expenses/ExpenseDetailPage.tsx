@@ -13,7 +13,10 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useAppDispatch } from '../../app/hooks.ts'
+import { FinanceLoader } from '../../components/ui/FinanceLoader.tsx'
 import { useCurrency } from '../../contexts/useCurrency.ts'
+import { getErrorMessage, isCanceledError } from '../../services/apiError.ts'
 import {
   createNewExpense,
   deleteExistingExpense,
@@ -21,6 +24,7 @@ import {
   getExpenseCategories,
   updateExistingExpense,
 } from '../../services/expensesApi.ts'
+import { addToast } from '../ui/uiSlice.ts'
 import {
   PREDEFINED_EXPENSE_CATEGORIES,
   type Expense,
@@ -62,6 +66,7 @@ export function ExpenseDetailPage() {
 }
 
 function ExpenseDetailContent({ id }: Readonly<{ id: string }>) {
+  const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const { formatAmount } = useCurrency()
 
@@ -90,9 +95,8 @@ function ExpenseDetailContent({ id }: Readonly<{ id: string }>) {
         }
       })
       .catch((err: unknown) => {
-        if (!controller.signal.aborted) {
-          setError(err instanceof Error ? err.message : 'Unable to load expense.')
-        }
+        if (controller.signal.aborted || isCanceledError(err)) return
+        setError(getErrorMessage(err, 'Unable to load expense.'))
       })
       .finally(() => {
         if (!controller.signal.aborted) {
@@ -108,6 +112,7 @@ function ExpenseDetailContent({ id }: Readonly<{ id: string }>) {
     setActionError(null)
     const updated = await updateExistingExpense(expense.id, payload)
     setExpense(updated)
+    dispatch(addToast({ variant: 'success', message: 'Expense updated.' }))
   }
 
   const handleStatusToggle = async (nextStatus: ExpenseStatus) => {
@@ -117,8 +122,9 @@ function ExpenseDetailContent({ id }: Readonly<{ id: string }>) {
     try {
       const updated = await updateExistingExpense(expense.id, { status: nextStatus })
       setExpense(updated)
+      dispatch(addToast({ variant: 'success', message: `Marked as ${nextStatus}.` }))
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Unable to update expense status.')
+      setActionError(getErrorMessage(err, 'Unable to update expense status.'))
     } finally {
       setIsMutating(false)
     }
@@ -144,9 +150,10 @@ function ExpenseDetailContent({ id }: Readonly<{ id: string }>) {
         tags: expense.tags,
         status: 'paid',
       })
+      dispatch(addToast({ variant: 'success', message: 'Expense duplicated.' }))
       navigate(`/expenses/${created.id}`)
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Unable to duplicate expense.')
+      setActionError(getErrorMessage(err, 'Unable to duplicate expense.'))
     } finally {
       setIsMutating(false)
     }
@@ -158,9 +165,10 @@ function ExpenseDetailContent({ id }: Readonly<{ id: string }>) {
     setActionError(null)
     try {
       await deleteExistingExpense(expense.id)
+      dispatch(addToast({ variant: 'info', message: `Deleted "${expense.title}".` }))
       navigate('/expenses', { replace: true })
     } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Unable to delete expense.')
+      setActionError(getErrorMessage(err, 'Unable to delete expense.'))
       setIsMutating(false)
       setIsDeleteOpen(false)
     }
@@ -168,10 +176,8 @@ function ExpenseDetailContent({ id }: Readonly<{ id: string }>) {
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-4xl space-y-6">
-        <div className="h-6 w-36 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
-        <div className="h-32 animate-pulse rounded-2xl bg-white dark:bg-slate-900" />
-        <div className="h-64 animate-pulse rounded-2xl bg-white dark:bg-slate-900" />
+      <div className="mx-auto max-w-4xl">
+        <FinanceLoader variant="section" subtitle="Loading expense receipt & metadata..." />
       </div>
     )
   }
