@@ -51,11 +51,16 @@ cp .env.example .env
 ```
 
 ```env
+# Local dev (proxied via vite.config.ts)
 VITE_API_BASE_URL=/api
 VITE_API_PROXY_TARGET=http://localhost:4000
+
+# Production (Vercel Environment Variable)
+# VITE_API_BASE_URL=https://your-deployed-backend.com/api
 ```
 
-- During `npm run dev`, Vite proxies `/api/*` requests to `VITE_API_PROXY_TARGET`.
+- During `npm run dev`, Vite proxies `/api/*` requests to `VITE_API_PROXY_TARGET` (and uses `VITE_LOCAL_API_BASE_URL` if set).
+- In production on Vercel, [vercel.json](vercel.json) rewrites SPA routes to `/index.html`, and `apiClient.ts` resolves `VITE_API_BASE_URL` (automatically appending `/api` if an origin-only URL is provided).
 - `apiClient.ts` attaches JWT `Authorization: Bearer <accessToken>` headers automatically and coordinates a single-flight `/api/auth/refresh` queue on `401` responses.
 
 ---

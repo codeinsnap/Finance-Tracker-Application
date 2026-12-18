@@ -4,11 +4,39 @@ import { logout, setTokens } from '../features/auth/authSlice';
 import { addToast } from '../features/ui/uiSlice';
 import { normalizeApiError } from './apiError';
 
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim() || '/api';
+const PRODUCTION_API_BASE_URL = 'https://finserv-backend-dtiw.onrender.com/api';
+
+export function resolveApiBaseUrl(): string {
+  const raw = import.meta.env.DEV
+    ? ((import.meta.env.VITE_LOCAL_API_BASE_URL as string | undefined)?.trim() ||
+        (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim() ||
+        '/api')
+    : ((import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim() ||
+        PRODUCTION_API_BASE_URL);
+
+  const trimmed = raw.replace(/\/+$/, '');
+  if (!trimmed) return '/api';
+
+  // If a full backend origin is provided without '/api', append it automatically
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.pathname === '' || parsed.pathname === '/') {
+        return `${trimmed}/api`;
+      }
+    } catch {
+      // Fall back to trimmed value
+    }
+  }
+
+  return trimmed;
+}
+
+export const API_BASE_URL = resolveApiBaseUrl();
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 15000,
+  timeout: 30000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -64,7 +92,7 @@ apiClient.interceptors.response.use(
             `${API_BASE_URL}/auth/refresh`,
             { refreshToken: currentRefreshToken },
             {
-              timeout: 15000,
+              timeout: 30000,
               headers: { 'Content-Type': 'application/json' },
             },
           )
